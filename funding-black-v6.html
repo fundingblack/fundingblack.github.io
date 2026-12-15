@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Funding Black | لوحة تحكم المتداول ومنصة التداول</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #090b0a;
+            --bg-card: #121614;
+            --bg-card-hover: #181d1b;
+            --neon-green: #10d078;
+            --neon-green-dark: #0bb862;
+            --neon-green-glow: rgba(16, 216, 118, 0.13);
+            --red-loss: #ff4d4d;
+            --yellow-warn: #f3ba2f;
+            --text-white: #ffffff;
+            --text-gray: #8e9692;
+            --border-color: #1f2623;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-white);
+            padding-bottom: 85px;
+            max-width: 540px;
+            margin: 0 auto;
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .promo-banner {
+            background: linear-gradient(90deg, #0d8b26, #10d078, #0d8b26);
+            color: #000;
+            text-align: center;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 7px 10px;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 18px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-title span {
+            color: var(--neon-green);
+        }
+
+        .brand-badge {
+            font-size: 0.72rem;
+            background: var(--neon-green-glow);
+            color: var(--neon-green);
+            padding: 3px 9px;
+            border-radius: 6px;
+            border: 1px solid rgba(16, 216, 118, 0.3);
+        }
+
+        .view-section {
+            display: none;
+            padding: 16px 18px;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .balance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .balance-amount {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--text-white);
+            direction: ltr;
+            text-align: right;
+        }
+
+        .profit-pill {
+            display: inline-block;
+            background: var(--neon-green-glow);
+            color: var(--neon-green);
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-top: 6px;
+            direction: ltr;
+        }
+
+        .primary-btn {
+            width: 100%;
+            background: var(--neon-green);
+            color: #000;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .primary-btn:hover {
+            background: var(--neon-green-dark);
+        }
+
+        /* Account Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .stat-box {
+            background: #090b0a;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .stat-box span {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            display: block;
+        }
+
+        .stat-box strong {
+            font-size: 0.95rem;
+            color: #fff;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        /* Trading Terminal Styles */
+        .terminal-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            background: #090b0a;
+            color: #fff;
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 310px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            margin-bottom: 14px;
+            background: #000;
+        }
+
+        .trade-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-buy {
+            background: var(--neon-green);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .btn-sell {
+            background: var(--red-loss);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .position-item {
+            background: #0d110f;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .close-pos-btn {
+            background: #262c29;
+            color: #fff;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* Plans Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tab {
+            flex: 1;
+            background: var(--bg-card);
+            color: var(--text-gray);
+            border: 1px solid var(--border-color);
+            padding: 9px 6px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .tab.active {
+            background: var(--neon-green);
+            color: #000;
+            border-color: var(--neon-green);
+        }
+
+        .plan-row {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .plan-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .plan-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: var(--text-gray);
+            margin-bottom: 12px;
+        }
+
+        .plan-specs strong {
+            color: #fff;
+        }
+
+        /* Checkout Page */
+        .qr-box {
+            background: #fff;
+            padding: 12px;
+            border-radius: 12px;
+            width: 185px;
+            height: 185px;
+            margin: 15px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-box img {
+            width: 100%;
+            height: 100%;
+        }
+
+        .wallet-copy {
+            background: #090b0a;
+            border: 1px dashed var(--neon-green);
+            padding: 10px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: var(--neon-green);
+            word-break: break-all;
+            margin: 10px 0;
+            text-align: center;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 540px;
+            background: rgba(18, 22, 20, 0.96);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 99;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--neon-green);
+        }
+
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .status-active { background: var(--neon-green-glow); color: var(--neon-green); }
+        .status-breached { background: rgba(255, 77, 77, 0.15); color: var(--red-loss); }
+        .status-passed { background: rgba(243, 186, 47, 0.15); color: var(--yellow-warn); }
+    </style>
+</head>
+<body>
+
+    <div class="promo-banner">عرض الإطلاق: احصل على تمويل حتى $100,000 مع تقسيم أرباح 85%</div>
+
+    <div class="top-header">
+        <div class="logo-title">FUNDING <span>BLACK</span></div>
+        <div class="brand-badge" id="headerAccountTag">لا يوجد حساب نشط</div>
+    </div>
+
+    <!-- 1. Dashboard View -->
+    <div id="view-dashboard" class="view-section active">
+        <div class="card">
+            <div class="balance-header">
+                <span>رصيد الحساب المربوط بالمنصة</span>
+                <span>USDT / USD</span>
+            </div>
+            <div class="balance-amount" id="dashBalance">$0.00</div>
+            <div class="profit-pill" id="dashProfit">0.00% العائد المحقق</div>
+            <button class="primary-btn" onclick="switchView('challenges')">+ شراء حساب تداول جديد (New Challenge)</button>
+        </div>
+
+        <div class="card" id="activeAccountCard">
+            <h3 style="font-size: 1rem; margin-bottom: 8px;">حالة الحساب وقواعد المخاطرة</h3>
+            <p style="color: var(--text-gray); font-size: 0.88rem; margin-bottom: 12px;">
+                لم تقم بشراء أي حساب بعد. اختر باقة من قسم "الباقات" وسيتم ربط رصيدها مباشرة بمنصة التداول الخاصة بك.
+            </p>
+        </div>
+    </div>
+
+    <!-- 2. Live Web Terminal View -->
+    <div id="view-terminal" class="view-section">
+        <div id="terminalLockedNotice" class="card" style="text-align: center; padding: 30px 18px;">
+            <h3 style="color: var(--yellow-warn); margin-bottom: 10px;">المنصة بانتظار تفعيل حسابك</h3>
+            <p style="color: var(--text-gray); font-size: 0.9rem; margin-bottom: 16px;">
+                يجب شراء باقة تداول أولاً ليتم ربط رصيد الحساب بالمنصة وتفعيل أزرار البيع والشراء.
+            </p>
+            <button class="primary-btn" onclick="switchView('challenges')">اختر باقة التحدي الآن</button>
+        </div>
+
+        <div id="terminalActiveArea" style="display: none;">
+            <div class="card" style="padding: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div>
+                        <span style="font-size: 0.75rem; color: var(--text-gray);" id="termAccountLabel">السيولة الحالية (Equity):</span>
+                        <div style="font-size: 1.25rem; font-weight: 900; color: var(--neon-green); direction: ltr;" id="demoEquity">$0.00</div>
+                    </div>
+                    <div style="text-align: left;">
+                        <span style="font-size: 0.75rem; color: var(--text-gray);">السعر المباشر:</span>
+                        <div style="font-size: 1.15rem; font-weight: 800; direction: ltr;" id="livePriceDisplay">2650.40</div>
+                    </div>
+                </div>
+
+                <div class="terminal-controls">
+                    <select id="symbolSelect" onchange="changeSymbol()">
+                        <option value="OANDA:XAUUSD|2650.40">الذهب (XAU/USD)</option>
+                        <option value="BINANCE:BTCUSDT|98500.00">بيتكوين (BTC/USDT)</option>
+                        <option value="FX:EURUSD|1.0850">يورو / دولار (EUR/USD)</option>
+                    </select>
+                    <input type="number" id="lotSize" value="0.10" step="0.01" min="0.01" max="10" placeholder="حجم اللوت">
+                </div>
+
+                <!-- TradingView Live Chart -->
+                <div class="chart-container" id="tv_chart_container"></div>
+
+                <div class="trade-buttons" id="tradeButtonsBox">
+                    <button class="btn-buy" onclick="openTrade('BUY')">شراء (BUY)</button>
+                    <button class="btn-sell" onclick="openTrade('SELL')">بيع (SELL)</button>
+                </div>
+            </div>
+
+            <div class="card" style="padding: 14px;">
+                <h4 style="font-size: 0.95rem; margin-bottom: 8px;">الصفقات المفتوحة حالياً</h4>
+                <div id="openPositionsList">
+                    <p style="color: var(--text-gray); font-size: 0.85rem;">لا توجد صفقات مفتوحة حالياً.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Challenges View -->
+    <div id="view-challenges" class="view-section">
+        <div class="tabs">
+            <div class="tab active" onclick="renderPlans('twoStep', this)">خطوتين (2-Step)</div>
+            <div class="tab" onclick="renderPlans('oneStep', this)">خطوة (1-Step)</div>
+            <div class="tab" onclick="renderPlans('instant', this)">تمويل فوري</div>
+        </div>
+        <div id="plansList"></div>
+    </div>
+
+    <!-- 4. Direct Checkout View -->
+    <div id="view-checkout" class="view-section">
+        <div class="card">
+            <button onclick="switchView('challenges')" style="background:none; border:none; color:var(--text-gray); cursor:pointer; margin-bottom:10px;">&rarr; العودة للباقات</button>
+            <h3 style="color: var(--neon-green); margin-bottom: 6px;">إتمام الدفع وربط الحساب</h3>
+            <p id="checkoutSummary" style="font-weight: 700; font-size: 0.95rem; margin-bottom: 12px;"></p>
+            
+            <div style="background: rgba(243, 186, 47, 0.1); border: 1px solid #f3ba2f; color: #f3ba2f; padding: 8px; border-radius: 8px; font-size: 0.8rem; text-align: center;">
+                الدفع حصرياً عبر <strong>USDT - BNB Smart Chain (BEP20)</strong>
+            </div>
+
+            <div class="qr-box">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=0x617f18ee2c69a5a36188d8d9d09fa281cbbc1c6e" alt="USDT BEP20 QR">
+            </div>
+
+            <div class="wallet-copy" id="walletAddr">0x617f18ee2c69a5a36188d8d9d09fa281cbbc1c6e</div>
+            <button class="primary-btn" style="background: #1f2623; color: #fff; margin-top: 0; margin-bottom: 14px;" onclick="copyWallet()">نسخ عنوان المحفظة (BEP20)</button>
+
+            <label style="font-size: 0.85rem; color: var(--text-gray); display: block; margin-bottom: 6px;">أدخل معرف المعاملة (TxID) بعد التحويل لربط الحساب بالمنصة فوراً:</label>
+            <input type="text" id="txidInput" placeholder="الصق رمز TxID هنا...">
+            <button class="primary-btn" onclick="confirmPayment()">تأكيد الدفع وتفعيل الحساب بالمنصة</button>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" id="nav-dashboard" onclick="switchView('dashboard')">
+            <span>الرئيسية</span>
+        </button>
+        <button class="nav-item" id="nav-terminal" onclick="switchView('terminal')">
+            <span>منصة التداول</span>
+        </button>
+        <button class="nav-item" id="nav-challenges" onclick="switchView('challenges')">
+            <span>الباقات</span>
+        </button>
+    </nav>
+
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+        let currentPrice = 2650.40;
+        let positions = [];
+        let selectedOrder = {};
+        let userAccount = null;
+
+        const plansData = {
+            twoStep: [
+                { size: "$5,000", numericSize: 5000, price: "$25", target: "8% / 5%", targetPct: 8, daily: "5%", max: "10%", maxLossPct: 10, split: "80%" },
+                { size: "$10,000", numericSize: 10000, price: "$45", target: "8% / 5%", targetPct: 8, daily: "5%", max: "10%", maxLossPct: 10, split: "80%" },
+                { size: "$25,000", numericSize: 25000, price: "$95", target: "8% / 5%", targetPct: 8, daily: "5%", max: "10%", maxLossPct: 10, split: "80%" },
+                { size: "$50,000", numericSize: 50000, price: "$175", target: "8% / 5%", targetPct: 8, daily: "5%", max: "10%", maxLossPct: 10, split: "80%" },
+                { size: "$100,000", numericSize: 100000, price: "$295", target: "8% / 5%", targetPct: 8, daily: "5%", max: "10%", maxLossPct: 10, split: "85%" }
+            ],
+            oneStep: [
+                { size: "$5,000", numericSize: 5000, price: "$35", target: "10%", targetPct: 10, daily: "4%", max: "6%", maxLossPct: 6, split: "80%" },
+                { size: "$10,000", numericSize: 10000, price: "$60", target: "10%", targetPct: 10, daily: "4%", max: "6%", maxLossPct: 6, split: "80%" },
+                { size: "$25,000", numericSize: 25000, price: "$125", target: "10%", targetPct: 10, daily: "4%", max: "6%", maxLossPct: 6, split: "80%" },
+                { size: "$50,000", numericSize: 50000, price: "$220", target: "10%", targetPct: 10, daily: "4%", max: "6%", maxLossPct: 6, split: "80%" },
+                { size: "$100,000", numericSize: 100000, price: "$370", target: "10%", targetPct: 10, daily: "4%", max: "6%", maxLossPct: 6, split: "85%" }
+            ],
+            instant: [
+                { size: "$5,000", numericSize: 5000, price: "$65", target: "فوري", targetPct: 0, daily: "3%", max: "6%", maxLossPct: 6, split: "70%" },
+                { size: "$10,000", numericSize: 10000, price: "$120", target: "فوري", targetPct: 0, daily: "3%", max: "6%", maxLossPct: 6, split: "70%" },
+                { size: "$25,000", numericSize: 25000, price: "$250", target: "فوري", targetPct: 0, daily: "3%", max: "6%", maxLossPct: 6, split: "75%" },
+                { size: "$50,000", numericSize: 50000, price: "$450", target: "فوري", targetPct: 0, daily: "3%", max: "6%", maxLossPct: 6, split: "75%" },
+                { size: "$100,000", numericSize: 100000, price: "$850", target: "فوري", targetPct: 0, daily: "3%", max: "6%", maxLossPct: 6, split: "80%" }
+            ]
+        };
+
+        // Load saved account from browser storage on startup
+        window.onload = function() {
+            const saved = localStorage.getItem('fb_user_account');
+            if (saved) {
+                userAccount = JSON.parse(saved);
+                positions = userAccount.positions || [];
+                syncAccountUI();
+            }
+            renderPlans('twoStep');
+        };
+
+        function saveAccountState() {
+            if (userAccount) {
+                userAccount.positions = positions;
+                localStorage.setItem('fb_user_account', JSON.stringify(userAccount));
+            }
+        }
+
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+            const navBtn = document.getElementById('nav-' + viewName);
+            if (navBtn) navBtn.classList.add('active');
+
+            if (viewName === 'terminal' && userAccount && !window.tvLoaded) {
+                loadTradingView('OANDA:XAUUSD');
+                window.tvLoaded = true;
+            }
+        }
+
+        function loadTradingView(symbol) {
+            document.getElementById('tv_chart_container').innerHTML = '';
+            if (typeof TradingView !== 'undefined') {
+                new TradingView.widget({
+                    "autosize": true,
+                    "symbol": symbol,
+                    "interval": "15",
+                    "timezone": "Asia/Damascus",
+                    "theme": "dark",
+                    "style": "1",
+                    "locale": "ar",
+                    "toolbar_bg": "#090b0a",
+                    "enable_publishing": false,
+                    "hide_top_toolbar": false,
+                    "save_image": false,
+                    "container_id": "tv_chart_container"
+                });
+            }
+        }
+
+        function changeSymbol() {
+            const val = document.getElementById('symbolSelect').value.split('|');
+            currentPrice = parseFloat(val[1]);
+            document.getElementById('livePriceDisplay').innerText = currentPrice.toFixed(2);
+            loadTradingView(val[0]);
+        }
+
+        setInterval(() => {
+            const delta = (Math.random() - 0.5) * (currentPrice * 0.0004);
+            currentPrice += delta;
+            document.getElementById('livePriceDisplay').innerText = currentPrice.toFixed(2);
+            if (userAccount) {
+                updatePositionsUI();
+            }
+        }, 1500);
+
+        function openTrade(type) {
+            if (!userAccount || userAccount.status !== 'ACTIVE') {
+                alert('الحساب غير نشط للتداول حالياً.');
+                return;
+            }
+            const lot = parseFloat(document.getElementById('lotSize').value) || 0.1;
+            const symName = document.getElementById('symbolSelect').options[document.getElementById('symbolSelect').selectedIndex].text.split(' ')[0];
+            positions.push({
+                id: Date.now(),
+                symbol: symName,
+                type: type,
+                lot: lot,
+                entry: currentPrice
+            });
+            saveAccountState();
+            updatePositionsUI();
+        }
+
+        function closeTrade(id, pnl) {
+            userAccount.balance += pnl;
+            positions = positions.filter(p => p.id !== id);
+            checkRules(userAccount.balance);
+            saveAccountState();
+            syncAccountUI();
+        }
+
+        function checkRules(equity) {
+            if (!userAccount || userAccount.status !== 'ACTIVE') return;
+            const minAllowed = userAccount.initialBalance * (1 - userAccount.maxLossPct / 100);
+            const targetGoal = userAccount.initialBalance * (1 + userAccount.targetPct / 100);
+
+            if (equity <= minAllowed) {
+                userAccount.status = 'BREACHED';
+                userAccount.balance = equity;
+                positions = [];
+                saveAccountState();
+                alert('تم إغلاق الحساب تلقائياً لتجاوز الحد الأقصى للخسارة المسموحة!');
+                syncAccountUI();
+            } else if (userAccount.targetPct > 0 && equity >= targetGoal) {
+                userAccount.status = 'PASSED';
+                userAccount.balance = equity;
+                positions = [];
+                saveAccountState();
+                alert('مبروك! لقد اجتزت هدف الربح المطلوب للتحدي بنجاح.');
+                syncAccountUI();
+            }
+        }
+
+        function updatePositionsUI() {
+            if (!userAccount) return;
+            const list = document.getElementById('openPositionsList');
+            let floatingPnl = 0;
+
+            if (positions.length === 0) {
+                list.innerHTML = '<p style="color: var(--text-gray); font-size: 0.85rem;">لا توجد صفقات مفتوحة حالياً.</p>';
+                document.getElementById('demoEquity').innerText = '$' + userAccount.balance.toFixed(2);
+                document.getElementById('dashBalance').innerText = '$' + userAccount.balance.toFixed(2);
+                return;
+            }
+
+            list.innerHTML = '';
+            positions.forEach(pos => {
+                const diff = pos.type === 'BUY' ? (currentPrice - pos.entry) : (pos.entry - currentPrice);
+                const pnl = diff * pos.lot * 100;
+                floatingPnl += pnl;
+                const pnlColor = pnl >= 0 ? 'var(--neon-green)' : 'var(--red-loss)';
+
+                const div = document.createElement('div');
+                div.className = 'position-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${pos.symbol}</strong> <span style="color:${pos.type === 'BUY' ? 'var(--neon-green)' : 'var(--red-loss)'}">(${pos.type} ${pos.lot})</span><br>
+                        <span style="color:var(--text-gray); font-size:0.78rem;">دخول: ${pos.entry.toFixed(2)}</span>
+                    </div>
+                    <div style="text-align:left;">
+                        <div style="color:${pnlColor}; font-weight:800; direction:ltr;">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</div>
+                        <button class="close-pos-btn" onclick="closeTrade(${pos.id}, ${pnl})">إغلاق</button>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+
+            const liveEquity = userAccount.balance + floatingPnl;
+            document.getElementById('demoEquity').innerText = '$' + liveEquity.toFixed(2);
+            document.getElementById('dashBalance').innerText = '$' + liveEquity.toFixed(2);
+
+            const pctChange = ((liveEquity - userAccount.initialBalance) / userAccount.initialBalance) * 100;
+            const profitPill = document.getElementById('dashProfit');
+            profitPill.innerText = `${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(2)}% العائد المحقق`;
+            profitPill.style.color = pctChange >= 0 ? 'var(--neon-green)' : 'var(--red-loss)';
+
+            checkRules(liveEquity);
+        }
+
+        function syncAccountUI() {
+            if (!userAccount) return;
+
+            document.getElementById('headerAccountTag').innerText = `حساب #${userAccount.accountId}`;
+            document.getElementById('dashBalance').innerText = '$' + userAccount.balance.toFixed(2);
+            document.getElementById('demoEquity').innerText = '$' + userAccount.balance.toFixed(2);
+            document.getElementById('termAccountLabel').innerText = `سيولة حساب #${userAccount.accountId} (${userAccount.typeName}):`;
+
+            const pctChange = ((userAccount.balance - userAccount.initialBalance) / userAccount.initialBalance) * 100;
+            const profitPill = document.getElementById('dashProfit');
+            profitPill.innerText = `${pctChange >= 0 ? '+' : ''}${pctChange.toFixed(2)}% العائد المحقق`;
+            profitPill.style.color = pctChange >= 0 ? 'var(--neon-green)' : 'var(--red-loss)';
+
+            let statusHtml = '<span class="status-badge status-active">نشط للتداول</span>';
+            if (userAccount.status === 'BREACHED') statusHtml = '<span class="status-badge status-breached">مغلق (تجاوز الخسارة)</span>';
+            if (userAccount.status === 'PASSED') statusHtml = '<span class="status-badge status-passed">ناجح (اجتاز التحدي)</span>';
+
+            const targetDollars = userAccount.targetPct > 0 ? '$' + (userAccount.initialBalance * (1 + userAccount.targetPct / 100)).toLocaleString() : 'ممول فوري';
+            const minEquityDollars = '$' + (userAccount.initialBalance * (1 - userAccount.maxLossPct / 100)).toLocaleString();
+
+            document.getElementById('activeAccountCard').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <h3 style="font-size:1rem;">حساب #${userAccount.accountId} (${userAccount.typeName})</h3>
+                    ${statusHtml}
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-box"><span>رأس المال الأساسي</span><strong>$${userAccount.initialBalance.toLocaleString()}</strong></div>
+                    <div class="stat-box"><span>الرصيد الحالي</span><strong>$${userAccount.balance.toFixed(2)}</strong></div>
+                    <div class="stat-box"><span>هدف التحدي</span><strong>${targetDollars}</strong></div>
+                    <div class="stat-box"><span>حد الإغلاق (Max Loss)</span><strong>${minEquityDollars}</strong></div>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-gray); margin-top:10px; word-break:break-all;">معرف التحويل (TxID): ${userAccount.txid}</p>
+                <button class="primary-btn" onclick="switchView('terminal')">الدخول للتداول على هذا الحساب</button>
+            `;
+
+            document.getElementById('terminalLockedNotice').style.display = 'none';
+            document.getElementById('terminalActiveArea').style.display = 'block';
+            if (userAccount.status !== 'ACTIVE') {
+                document.getElementById('tradeButtonsBox').style.display = 'none';
+            } else {
+                document.getElementById('tradeButtonsBox').style.display = 'grid';
+            }
+
+            updatePositionsUI();
+        }
+
+        function renderPlans(type, tabEl) {
+            if (tabEl) {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tabEl.classList.add('active');
+            }
+            const container = document.getElementById('plansList');
+            container.innerHTML = '';
+            plansData[type].forEach((p, idx) => {
+                const div = document.createElement('div');
+                div.className = 'plan-row';
+                div.innerHTML = `
+                    <div class="plan-top">
+                        <span style="font-size:1.35rem; font-weight:900;">${p.size}</span>
+                        <span style="font-size:1.25rem; font-weight:800; color:var(--neon-green);">${p.price}</span>
+                    </div>
+                    <div class="plan-specs">
+                        <div>هدف الربح: <strong>${p.target}</strong></div>
+                        <div>الخسارة اليومية: <strong>${p.daily}</strong></div>
+                        <div>الخسارة الكلية: <strong>${p.max}</strong></div>
+                        <div>مشاركة الأرباح: <strong>${p.split}</strong></div>
+                    </div>
+                    <button class="primary-btn" style="margin-top:0;" onclick="goToCheckout('${type}', ${idx})">شراء التحدي وربطه بالمنصة</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function goToCheckout(type, idx) {
+            const names = { twoStep: 'خطوتين', oneStep: 'خطوة واحدة', instant: 'تمويل فوري' };
+            const plan = plansData[type][idx];
+            selectedOrder = {
+                typeName: names[type],
+                size: plan.size,
+                numericSize: plan.numericSize,
+                price: plan.price,
+                targetPct: plan.targetPct,
+                maxLossPct: plan.maxLossPct
+            };
+            document.getElementById('checkoutSummary').innerText = `الباقة: ${names[type]} | حجم الحساب: ${plan.size} | المطلوب: ${plan.price}`;
+            switchView('checkout');
+        }
+
+        function copyWallet() {
+            navigator.clipboard.writeText(document.getElementById('walletAddr').innerText);
+            alert('تم نسخ عنوان محفظة USDT (BEP20) بنجاح!');
+        }
+
+        function confirmPayment() {
+            const txid = document.getElementById('txidInput').value.trim();
+            if (txid.length < 8) {
+                alert('يرجى إدخال رمز المعاملة (TxID) الصحيح بعد التحويل.');
+                return;
+            }
+
+            const randomAccId = 'FB-' + Math.floor(100000 + Math.random() * 900000);
+            userAccount = {
+                accountId: randomAccId,
+                typeName: selectedOrder.typeName,
+                initialBalance: selectedOrder.numericSize,
+                balance: selectedOrder.numericSize,
+                targetPct: selectedOrder.targetPct,
+                maxLossPct: selectedOrder.maxLossPct,
+                txid: txid,
+                status: 'ACTIVE',
+                positions: []
+            };
+            positions = [];
+            saveAccountState();
+            syncAccountUI();
+            alert(`تم تفعيل حسابك رقم ${randomAccId} برصيد ${selectedOrder.size} وربطه بمنصة التداول بنجاح!`);
+            switchView('terminal');
+        }
+    </script>
+</body>
+</html>
